@@ -1,12 +1,12 @@
 openapi: 3.0.3
 info:
   title: Electronic Pass API
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /api/v1/passes:
     post:
-      summary: Create visitor pass with access zone
-      description: Issue a pass with mandatory document check and zone restriction
+      summary: Register electronic pass with access zone
+      description: Issue a pass with mandatory document check, zone restriction, and detailed status codes
       requestBody:
         required: true
         content:
@@ -28,9 +28,17 @@ paths:
                 valid_until:
                   type: string
                   format: date-time
+                purpose:
+                  type: string
       responses:
         "201":
-          description: Pass created
+          description: Electronic pass successfully issued
+        "400":
+          description: Invalid request payload
+        "403":
+          description: Access denied for applicant
+        "422":
+          description: Validation error in pass fields
   /api/v1/passes/{pass_id}:
     get:
       summary: Get pass by ID

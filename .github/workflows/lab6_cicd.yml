@@ -1,0 +1,61 @@
+name: Lab 6 CI/CD - TTL Cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "labs/lab6/**"
+      - ".github/workflows/lab6_cicd.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "labs/lab6/**"
+      - ".github/workflows/lab6_cicd.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/lab6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest -v
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/lab6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run mock deploy script
+        run: python deploy.py
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttl-cache-release
+          path: labs/lab6/deployed/

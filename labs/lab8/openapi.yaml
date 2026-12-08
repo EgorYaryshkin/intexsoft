@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: Quiz Testing System API
+  version: 1.0.0
+  description: REST API сервиса прохождения квизов и расчёта результатов попыток.
+paths:
+  /api/v1/quizzes:
+    get:
+      summary: Получить список доступных квизов
+      operationId: listQuizzes
+      responses:
+        "200":
+          description: Список квизов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizSummary"
+  /api/v1/quizzes/{quiz_id}:
+    get:
+      summary: Получить информацию о квизе и список вопросов
+      operationId: getQuizById
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Детали квиза без правильных ответов
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizDetail"
+        "404":
+          description: Квиз не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/quizzes/{quiz_id}/attempts:
+    post:
+      summary: Стартовать новую попытку прохождения квиза
+      operationId: startAttempt
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartAttemptRequest"
+      responses:
+        "201":
+          description: Попытка успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptStarted"
+        "404":
+          description: Квиз не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/attempts/{attempt_id}/submit:
+    post:
+      summary: Отправить ответы по попытке и завершить её
+      operationId: submitAttempt
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAttemptRequest"
+      responses:
+        "200":
+          description: Ответы приняты, результат рассчитан
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptResult"
+        "400":
+          description: Некорректные данные ответов
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Попытка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Попытка уже завершена ранее
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/attempts/{attempt_id}:
+    get:
+      summary: Получить результат попытки
+      operationId: getAttemptResult
+      parameters:
+        - name: attempt_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Итоговый результат попытки
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptResult"
+        "404":
+          description: Попытка не найдена
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    QuizSummary:
+      type: object
+      required:
+        - id
+        - title
+        - questions_count
+        - duration_minutes
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Основы Python и ООП
+        questions_count:
+          type: integer
+          example: 2
+        duration_minutes:
+          type: integer
+          example: 15
+    QuestionPublic:
+      type: object
+      required:
+        - id
+        - text
+        - options
+      properties:
+        id:
+          type: integer
+          example: 101
+        text:
+          type: string
+          example: Какой метод вызывается при создании экземпляра класса в Python?
+        options:
+          type: array
+          items:
+            type: string
+          example: ["__init__", "__new__", "__call__", "__str__"]
+    QuizDetail:
+      type: object
+      required:
+        - id
+        - title
+        - duration_minutes
+        - questions
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Основы Python и ООП
+        duration_minutes:
+          type: integer
+          example: 15
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionPublic"
+    StartAttemptRequest:
+      type: object
+      required:
+        - student_id
+      properties:
+        student_id:
+          type: string
+          example: stud_27
+    AttemptStarted:
+      type: object
+      required:
+        - attempt_id
+        - quiz_id
+        - student_id
+        - status
+        - questions
+      properties:
+        attempt_id:
+          type: integer
+          example: 1
+        quiz_id:
+          type: integer
+          example: 1
+        student_id:
+          type: string
+          example: stud_27
+        status:
+          type: string
+          enum: [in_progress, completed]
+          example: in_progress
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionPublic"
+    AnswerInput:
+      type: object
+      required:
+        - question_id
+        - selected_option
+      properties:
+        question_id:
+          type: integer
+          example: 101
+        selected_option:
+          type: string
+          example: "__init__"
+    SubmitAttemptRequest:
+      type: object
+      required:
+        - answers
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnswerInput"
+    AttemptResult:
+      type: object
+      required:
+        - attempt_id
+        - quiz_id
+        - student_id
+        - status
+        - score
+        - max_score
+        - percentage
+        - passed
+      properties:
+        attempt_id:
+          type: integer
+          example: 1
+        quiz_id:
+          type: integer
+          example: 1
+        student_id:
+          type: string
+          example: stud_27
+        status:
+          type: string
+          enum: [in_progress, completed]
+          example: completed
+        score:
+          type: integer
+          example: 2
+        max_score:
+          type: integer
+          example: 2
+        percentage:
+          type: number
+          format: float
+          example: 100.0
+        passed:
+          type: boolean
+          example: true
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          example: Quiz not found

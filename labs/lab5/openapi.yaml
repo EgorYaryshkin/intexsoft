@@ -5,8 +5,8 @@ info:
 paths:
   /api/v1/passes:
     post:
-      summary: Create pass
-      description: Issue a basic visitor pass
+      summary: Create visitor pass with access zone
+      description: Issue a pass with mandatory document check and zone restriction
       requestBody:
         required: true
         content:
@@ -15,9 +15,19 @@ paths:
               type: object
               required:
                 - full_name
+                - document_number
+                - access_zone
               properties:
                 full_name:
                   type: string
+                document_number:
+                  type: string
+                access_zone:
+                  type: string
+                  enum: [main_building, lab_wing, server_room]
+                valid_until:
+                  type: string
+                  format: date-time
       responses:
         "201":
           description: Pass created

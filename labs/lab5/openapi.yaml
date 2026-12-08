@@ -5,8 +5,8 @@ info:
 paths:
   /api/v1/passes:
     post:
-      summary: Create pass
-      description: Issue a basic visitor pass
+      summary: Register electronic pass
+      description: Register a new pass and return detailed status codes
       requestBody:
         required: true
         content:
@@ -18,9 +18,17 @@ paths:
               properties:
                 full_name:
                   type: string
+                purpose:
+                  type: string
       responses:
         "201":
-          description: Pass created
+          description: Electronic pass successfully issued
+        "400":
+          description: Invalid request payload
+        "403":
+          description: Access denied for applicant
+        "422":
+          description: Validation error in pass fields
   /api/v1/passes/{pass_id}:
     get:
       summary: Get pass by ID

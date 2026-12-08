@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info:
+  title: Electronic Pass API
+  version: 1.0.0
+paths:
+  /api/v1/passes:
+    post:
+      summary: Create pass
+      description: Issue a basic visitor pass
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - full_name
+              properties:
+                full_name:
+                  type: string
+      responses:
+        "201":
+          description: Pass created
+  /api/v1/passes/{pass_id}:
+    get:
+      summary: Get pass by ID
+      parameters:
+        - name: pass_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pass details
+        "404":
+          description: Pass not found

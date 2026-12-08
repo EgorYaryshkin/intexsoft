@@ -1,12 +1,12 @@
 openapi: 3.0.3
 info:
   title: Electronic Pass API
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /api/v1/passes:
     post:
-      summary: Register electronic pass
-      description: Register a new pass and return detailed status codes
+      summary: Register electronic pass with access zone
+      description: Issue a pass with mandatory document check, zone restriction, and detailed status codes
       requestBody:
         required: true
         content:
@@ -15,9 +15,19 @@ paths:
               type: object
               required:
                 - full_name
+                - document_number
+                - access_zone
               properties:
                 full_name:
                   type: string
+                document_number:
+                  type: string
+                access_zone:
+                  type: string
+                  enum: [main_building, lab_wing, server_room]
+                valid_until:
+                  type: string
+                  format: date-time
                 purpose:
                   type: string
       responses:
